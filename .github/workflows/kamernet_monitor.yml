@@ -36,6 +36,8 @@ jobs:
           GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+          KAMERNET_EMAIL: ${{ secrets.KAMERNET_EMAIL }}
+          KAMERNET_PASSWORD: ${{ secrets.KAMERNET_PASSWORD }}
         run: python kamernet_monitor/monitor.py
 
       - name: Upload debug artifacts (only created when 0 listings were parsed)
