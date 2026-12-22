@@ -3,3 +3,6 @@ build/
 __pycache__/
 web/core/
 web/rom.js
+# fotos personals: mai al repositori
+fotos/
+nitrofs/fotos/

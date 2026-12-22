@@ -474,126 +474,189 @@ def motorbikes():
 
 
 # ------------------------------------------------------------------ personatges
-HEAD_FRONT = [
-    ".......oooooo.......", ".....ooHHHHhhoo.....", "....oHHHHhhhhhho....", "...oHHHhhhhhhhhho...",
-    "..ohHHhhhhhhhhhhho..", "..ohhhhhhhhhhhhhho..", ".ohhhhhhhhhhhhhhhho.", ".ohhhhhhshhhhhshhho.",
-    ".ohhhsssssshsssshho.", ".ohhsssssssssssshho.", ".ohsseesssssseessho.", ".ooSsweSsssssweSsoo.",
-    "..oSppssssssssppSo..", "...ooSsssmmsssSoo...", ".....ooSSssSSoo.....",
-]
-TORSO_FRONT = [
-    "....oottwwwwttoo....", "...ottbttwwttbtto...", "..ostTbttttttbTtso..", "..ossobttttttbosso..",
-    "...ooobTTTTTTbooo...",
-]
-LEGS_FRONT = [
-    [".....ojjjjjjjjo.....", ".....ojjjJJjjjo.....", ".....ojjjoojjjo.....", ".....okkkookkko.....",
-     ".....oooo..oooo....."],
-    [".....ojjjjjjjjo.....", ".....ojjjJJjjjo.....", ".....okkkoojjjo.....", "......ooo.okkko.....",
-     "...........oooo....."],
-    [".....ojjjjjjjjo.....", ".....ojjjJJjjjo.....", ".....ojjjookkko.....", ".....okkko.ooo......",
-     ".....oooo..........."],
-]
-HEAD_BACK = HEAD_FRONT[:7] + [
-    ".ohhhhhhhhhhhhhhhho.", ".ohhhhhhhhhhhhhhhho.", ".ohhhhhhhhhhhhhhhho.", ".ohhHhhhhhhhhhhhhho.",
-    ".oohhHhhhhhhhhhhhoo.", "..oohhhhhhhhhhhhoo..", "...ooohhhhhhhhooo...", ".....ooSSssSSoo.....",
-]
-TORSO_BACK = [
-    "....oooooooooooo....", "...otobbbbbbbboto...", "..ostobBBBBBBbotso..", "..ossobbbbbbbbosso..",
-    "...oooooooooooooo...",
-]
-HEAD_SIDE = [
-    ".......oooooo.......", ".....oohHHHHhoo.....", "....ohhHHHHhhhho....", "...ohHHHhhhhhhhho...",
-    "..ohhHHhhhhhhhhhho..", "..ohhhhhhhhhhhhhho..", "..ohhhhhhhhhhhhhhho.", "..ohhhhhhhhhhhsshho.",
-    "..ohhhhhhhsssssssso.", "..ohhhhhhsssssssso..", "..ohhhhSsssssseeso..", "..oohhhSSsssssweSo..",
-    "...oohhSssssssppSo..", "....ooohSsssssssoo..", "......ooSSssSSoo....",
-]
-TORSO_SIDE = [
-    "....oooootttwoo.....", "...obbbbbotttttto...", "..obbBBbbottsstTo...", "..obbBBbbottsstTo...",
-    "...oooooooTTTTTo....",
-]
-LEGS_SIDE = [
-    [".......ojjjjjo......", ".......ojjJjjo......", ".......ojjJjjo......", ".......okkkkkko.....",
-     ".......oooooooo....."],
-    ["......ojjjjjjo......", ".....ojjjo.ojjo.....", "....ojjo.....ojjo...", "....okko.....okkko..",
-     "....oooo.....ooooo.."],
-    ["......oJJjjjjo......", ".....oJJJo.ojjo.....", "....oJJo.....ojjo...", "....okko.....okkko..",
-     "....oooo.....ooooo.."],
-]
+def mirror(halves):
+    """Files simètriques: se n'escriu la meitat esquerra (11 columnes)."""
+    return [h + h[::-1] for h in halves]
+
+
+def put(rows, x, y, text):
+    """Repinta una part d'una fila (detalls que no són simètrics)."""
+    rows[y] = rows[y][:x] + text + rows[y][x + len(text):]
+
+
+def shine(rows):
+    """Reflex de la llum als cabells (l'"aurèola" dels dibuixos anime)."""
+    for x in (5, 6, 8, 9, 10, 13, 14, 16):
+        y = 5 + (x // 2) % 2
+        if rows[y][x] == "h":
+            put(rows, x, y, "H")
+
+
+def sparkle(rows):
+    """Ulls grans i brillants: dos reflexos a cada ull."""
+    for x in (5, 14):
+        put(rows, x, 12, "wee")
+        put(rows, x, 13, "eee")
+        put(rows, x, 14, "iwi")
+
+
+# Estil "chibi": 22x25, el cap n'ocupa 17 files i els ulls en fan 3x4.
+def boy():
+    front = mirror([
+        "...........", "...........", "......ooooo", "....ooHHhhh", "...oHHhhhhh",
+        "..ohHhhhhhh", ".ohHhhhhhhh", ".ohhhhhhhhh", ".ohhhhhhshh", ".ohhhsssshh",
+        ".ohhsssssss", ".ohsseeesss", ".ohssewesss", ".ohsseeesss", "..oSsiiisss",
+        "...oSppssss", ".....oooSSs",
+    ])
+    put(front, 11, 0, "oo")  # remolí
+    put(front, 10, 1, "ohHo")
+    put(front, 10, 2, "ohh")
+    put(front, 10, 15, "mm")
+    put(front, 12, 8, "shhhh")  # serrell inclinat
+    put(front, 12, 9, "hhsss")
+    shine(front)
+    sparkle(front)
+
+    back = front[:8] + mirror([
+        ".ohhhhhhhhh", ".ohhhhhhhhh", ".ohhhhhhhhh", ".ohhhhhhhhh", ".ohhhhhhhhh",
+        ".ohhhhhhhhh", "..oohhhhhhh", "....ooohhhh", ".....oooSSs",
+    ])
+    shine(back)
+
+    side = [
+        "......................", "...........oo.........", "......ooooohHoooo.....",
+        "....ooHHHHhhhhhhhoo...", "...oHHHhhhhhhhhhhhho..", "..ohHHhhhhhhhhhhhhhho.",
+        "..ohHhhhhhhhhhhhhhhho.", "..ohhhhhhhhhhhhhhhhho.", "..ohhhhhhhhhhhshhhhho.",
+        "..ohhhhhhhhhssssshsho.", "..ohhhhhhhsssssssssso.", "..ohhhhhhSsssseeessso.",
+        "..ohhhhhhSsssseweesso.", "...ohhhhSSsssseeessSo.", "...oohhSssssssiiisso..",
+        "....oooSssssssppsmo...", "......oooSSssssoo.....",
+    ]
+    shine(side)
+    torso = mirror(["......oottw", ".....ottbtt", ".....osobtt", "......oobTT", "......oTTTT"])
+    torso_back = mirror(["......ooooo", ".....otobbb", ".....osobBB", "......oobbb", "......ooooo"])
+    torso_side = [
+        ".......oooottwo.......", "....oooobttttto.......", "...obbBoobtsttto......",
+        "...obbboobttstTo......", "....ooo.oTTTTTo.......",
+    ]
+    legs = [
+        mirror(["......ojjjJ", "......okkko", "......oooo."]),
+        ["......ojjjJJjjjo......", "......okkkoojjjo......", ".......ooo.okkko......"],
+        ["......ojjjJJjjjo......", "......ojjjookkko......", "......okkko.ooo......."],
+    ]
+    legs_side = [
+        ["........ojjjjo........", "........okkkkko.......", "........ooooooo......."],
+        [".......ojjjjjjo.......", "......okko..okko......", "......ooo....ooo......"],
+        [".......oJJjjjjo.......", "......oJJo..okko......", "......ooo....ooo......"],
+    ]
+    return {"down": (front, torso, legs), "up": (back, torso_back, legs),
+            "side": (side, torso_side, legs_side)}
+
+
+def girl():
+    front = mirror([
+        "...........", "...........", "......ooooo", "....ooHHhhh", "...oHHhhhhh",
+        "..ohHhhhhhh", ".ohHhhhhhhh", ".ohhhhhhhhh", "ohhhhhhhhhh", "ohhhsssshhh",
+        "ohhssssssss", "ohhseeeesss", "ohhssewesss", "ohhsseeesss", "ohhoSiiisss",
+        "ohhhoppssss", "ohhho.oooSS",
+    ])
+    put(front, 10, 15, "mm")
+    put(front, 16, 4, "w")  # flor als cabells
+    put(front, 15, 5, "wyw")
+    put(front, 16, 6, "w")
+    put(front, 15, 4, "P")
+    put(front, 17, 4, "P")
+    put(front, 15, 6, "P")
+    put(front, 17, 6, "P")
+    shine(front)
+    sparkle(front)
+
+    back = front[:8] + mirror([
+        "ohhhhhhhhhh", "ohhhhhhhhhh", "ohhhhhhhhhh", "ohhhhhhhhhh", "ohhhhhhhhhh",
+        "ohhhhhhhhhh", "ohhhhhhhhhh", "ohhhhhhhhhh", "ohhhhhhhhhh",
+    ])
+    shine(back)
+
+    side = [
+        "......................", "......................", "......ooooooooooo.....",
+        "....ooHHHHhhhhhhhoo...", "...oHHHhhhhhhhhhhhho..", "..ohHHhhhhhhhhhhhhhho.",
+        "..ohHhhhhhhhhhhhhhhho.", ".ohhhhhhhhhhhhhhhhhho.", ".ohhhhhhhhhhhhhhhhhho.",
+        ".ohhhhhhhhhhssssshhho.", ".ohhhhhhhhsssssssssso.", ".ohhhhhhhSsssseeeesso.",
+        ".ohhhhhhhSsssseweesso.", ".ohhhhhhhhSssseeessSo.", ".ohhhhhhSssssssiiisso.",
+        ".ohhhhhhoSssssppsmo...", ".ohhhhhhooSSssssoo....",
+    ]
+    shine(side)
+    torso = mirror(["ohho..oottw", "ohho.ottbtt", "oho..osobtt", ".o...oojjjj", ".....ojjjjj"])
+    torso_back = mirror(["ohhhhhhhhhh", "ohhhhhhhhhh", ".ohhhhhhhhh", "..ooohhjjjj", ".....ojjjjj"])
+    torso_side = [
+        ".ohhhhhhooottwo.......", ".ohhhhhobttttto.......", "..ohhhhobtsttto.......",
+        "...oooooojjsjjo.......", "......ojjjjjjjjo......",
+    ]
+    legs = [
+        mirror([".......osso", ".......okko", ".......ooo."]),
+        [".......ossoosso.......", ".......okkoosso.......", "........oo.okko......."],
+        [".......ossoosso.......", ".......ossookko.......", ".......okko.oo........"],
+    ]
+    legs_side = [
+        ["........ossso.........", "........okkkko........", "........oooooo........"],
+        [".......ossosso........", "......okko..okko......", "......ooo....ooo......"],
+        [".......oSSosso........", "......oSSo..okko......", "......ooo....ooo......"],
+    ]
+    return {"down": (front, torso, legs), "up": (back, torso_back, legs),
+            "side": (side, torso_side, legs_side)}
+
 
 LOOKS = {
-    "P1": {"o": "outline", "h": "hair_br", "H": "hair_lt", "s": "skin", "S": "skin_sh", "e": "outline",
-           "t": "teal", "T": "teal_dk", "w": "white", "b": "orange", "B": "yellow", "p": "pink",
-           "m": "red_dk", "j": "jeans", "J": "jeans_dk", "k": "hair_dk"},
-    "P2": {"o": "outline", "h": "hair_dk", "H": "hair_br", "s": "skin", "S": "skin_sh", "e": "outline",
-           "t": "coral", "T": "coral_sh", "w": "white", "b": "shutter", "B": "leaf", "p": "pink",
-           "m": "red_dk", "j": "cream", "J": "pave_dk", "k": "wood_dk"},
+    "P1": {"o": "outline", "h": "hair_br", "H": "hair_lt", "d": "hair_dk", "s": "skin", "S": "skin_sh",
+           "e": "outline", "i": "hair_lt", "w": "white", "p": "pink", "m": "red_dk",
+           "t": "teal", "T": "teal_dk", "b": "orange", "B": "orange",
+           "j": "jeans", "J": "jeans_dk", "k": "hair_dk"},
+    "P2": {"o": "outline", "h": "hair_dk", "H": "hair_br", "d": "outline", "s": "skin", "S": "skin_sh",
+           "e": "outline", "i": "hair_lt", "w": "white", "p": "pink", "P": "pink_sh", "y": "yellow",
+           "m": "red_dk", "t": "coral", "T": "coral_sh", "b": "shutter", "B": "leaf",
+           "j": "cream", "J": "pave_dk", "k": "wood_dk"},
 }
 
 
-def long_hair(rows, view):
-    """Cabells llargs del segon personatge, pintats sobre el cap i el tors."""
-    g = [list(r) for r in rows]
-    if view == "down":
-        for y in range(9, 18):
-            for x, c in ((1, "o"), (2, "h"), (3, "h")):
-                g[y][x] = g[y][19 - x] = c
-            if y >= 14:
-                g[y][4] = g[y][15] = "o"
-        g[18][2] = g[18][3] = g[18][16] = g[18][17] = "o"
-    elif view == "up":
-        for y in range(12, 18):
-            for x in range(4, 16):
-                g[y][x] = "h"
-            g[y][3] = g[y][16] = "o"
-            g[y][7] = "H"
-        for x in range(4, 16):
-            g[18][x] = "o"
-    else:
-        for y in range(10, 18):
-            for x in (3, 4, 5, 6):
-                g[y][x] = "h"
-            g[y][2] = g[y][7] = "o"
-        for x in range(3, 7):
-            g[18][x] = "o"
-    return ["".join(r) for r in g]
+def villager():
+    """Venedora i jardiner: barret cònic."""
+    rows = mirror([
+        "..........o", ".........oy", ".......ooyy", ".....ooyyYy", "....oyyyYyy",
+        "..ooyyyYyyy", ".oyyyyYyyyy", "oyyyyYyyyyy", "ooooooooooo", "..ohhssssss",
+        "..ohseeesss", "..ohsewesss", "..ohseeesss", "..ohsiiisss", "...oSppssss",
+        ".....ooSsss", "......oooSS",
+        "......oottw", ".....ottttw", ".....osTttt", ".....oosTTT", "......oTTTT",
+        "......ojjjj", "......okkko", "......oooo.",
+    ])
+    put(rows, 10, 14, "mm")
+    return rows
 
 
-VENDOR_ART = [
-    ".........oo.........", "........oyyo........", ".......oyyYyo.......", ".....ooyyyYyyoo.....",
-    "...ooyyyYyyyyyyoo...", "..oyyyyYyyyyyyyyyo..", ".oyyyyYyyyyyyyyyyyo.", "oooooooooooooooooooo",
-    "..ohssssssssssssho..", "..ohsseesssseessho..", "..ohsswessssweSsho..", "...ohppssssssppho...",
-    "....ooSssmmssSoo....", "......ooSssSoo......", "....ootttwwtttoo....", "...otttttwwttttto...",
-    "..ostTttttttttTtso..", "..ossottttttttosso..", "...oooTTTTTTTTooo...", ".....ojjjjjjjjo.....",
-    ".....ojjjJJjjjo.....", ".....ojjjoojjjo.....", ".....okkkookkko.....", ".....oooo..oooo.....",
-]
+def villager_blink(rows):
+    closed = list(rows)
+    for y in (10, 11, 13):
+        closed[y] = closed[y].replace("e", "s").replace("w", "s").replace("i", "s")
+    return closed
 
 
 def characters():
-    views = {"down": (HEAD_FRONT, TORSO_FRONT, LEGS_FRONT),
-             "up": (HEAD_BACK, TORSO_BACK, LEGS_FRONT),
-             "side": (HEAD_SIDE, TORSO_SIDE, LEGS_SIDE)}
-    for who, look in LOOKS.items():
+    for who, views in (("P1", boy()), ("P2", girl())):
         for view, (head, torso, legs) in views.items():
             upper = head + torso
-            if who == "P2":
-                upper = long_hair(upper, view)
             for f in range(3):
                 leg = legs[f]
                 if f == 0:
                     rows = upper + leg
                 else:  # en caminar el cos baixa 1 píxel
                     merged = ["".join(a if a != "." else b for a, b in zip(upper[-1], leg[0]))]
-                    rows = ["." * 20] + upper[:-1] + merged + leg[1:]
-                add(f"{who}_{view.upper()}_{f}", from_art(rows, look))
+                    rows = ["." * 22] + upper[:-1] + merged + leg[1:]
+                add(f"{who}_{view.upper()}_{f}", from_art(rows, LOOKS[who]))
 
-    vendor = list(VENDOR_ART)
-    look = {"o": "outline", "h": "hair_dk", "s": "skin", "S": "skin_sh", "e": "outline", "m": "red_dk",
-            "p": "pink", "y": "cream", "Y": "yellow_dk", "t": "pink", "T": "pink_sh", "w": "white",
-            "j": "hair_dk", "J": "outline", "k": "wood"}
+    look = {"o": "outline", "h": "hair_dk", "s": "skin", "S": "skin_sh", "e": "outline", "i": "hair_br",
+            "w": "white", "p": "pink", "m": "red_dk", "y": "cream", "Y": "yellow_dk",
+            "t": "pink", "T": "pink_sh", "j": "hair_dk", "k": "wood"}
+    vendor = villager()
     add("VENDOR_0", from_art(vendor, look))
-    blink = list(vendor)
-    blink[9] = "..ohssssssssssssho.."
-    blink[10] = "..ohsseesssseessho.."
-    add("VENDOR_1", from_art(blink, look))
+    add("VENDOR_1", from_art(villager_blink(vendor), look))
 
 
 # ----------------------------------------------------------------------- sortida
@@ -814,9 +877,19 @@ def nature():
     img.putpixel((5, 18), P["outline"])
     img.putpixel((10, 18), P["outline"])
     add("BUFFALO", img)
-    face = new(32, 32)  # només el cap, per al retrat dels diàlegs
-    face.paste(img.crop((0, 6, 17, 29)), (7, 8))
-    add("BUFFALO_FACE", face)
+    # retrat dels diàlegs: cap de cara, en estil "chibi" com els personatges
+    halves = [
+        "...........", ".o.........", "oco........", "occo.......", "occcooooooo",
+        ".occcoggggg", "..ooogggggg", "ooooggggggg", "oppGogggggg", ".oooggeeegg",
+        "...oggeeegg", "...oggeeegg", "...oppggmmm", "...ogggmmmm", "....ogmoomm",
+        ".....ommmmm", "......ooooo",
+    ]
+    face = [h + h[::-1] for h in halves]
+    for x in (6, 13):  # reflex als dos ulls
+        face[10] = face[10][:x] + "w" + face[10][x + 1:]
+    add("BUFFALO_FACE", from_art(face, {
+        "o": "outline", "c": "cream", "g": "asphalt", "G": "asphalt_dk", "e": "outline",
+        "w": "white", "p": "pink", "m": "metal"}))
 
     img = new(16, 16)
     d = ImageDraw.Draw(img)
@@ -858,9 +931,9 @@ def nature():
     add("TEMPLE_ROOF", img)
 
     gardener = {"o": "outline", "h": "hair_dk", "s": "skin", "S": "skin_sh", "e": "outline",
-                "m": "red_dk", "p": "pink", "y": "sand", "Y": "sand_dk", "t": "leaf", "T": "leaf_dk", "w": "cream",
-                "j": "wood_dk", "J": "outline", "k": "hair_dk"}
-    add("GARDENER", from_art(VENDOR_ART, gardener))
+                "i": "hair_br", "w": "white", "m": "red_dk", "p": "pink", "y": "sand", "Y": "sand_dk",
+                "t": "leaf", "T": "leaf_dk", "j": "wood_dk", "k": "hair_dk"}
+    add("GARDENER", from_art(villager(), gardener))
 
 def icon():
     """Icona del menú de la DS (32x32, màxim 16 colors)."""

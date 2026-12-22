@@ -1,6 +1,7 @@
 # 20 dies
 
-Joc per a Nintendo DS sobre un viatge per Vietnam i Tailàndia. De moment, una demo d'estil.
+Joc per a Nintendo DS sobre un viatge per Vietnam i Tailàndia. De moment, una demo d'estil i
+els esbossos del mapa i els minijocs (`disseny/`).
 
 - **Emulador:** obre `20dies.nds` amb melonDS o DeSmuME.
 - **DS / DS Lite:** copia `20dies.nds` a la microSD d'un flashcart.

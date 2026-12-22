@@ -211,10 +211,10 @@ static void portrait(int tex, int x, int y)
                 left = i < left ? i : left;
                 right = i > right ? i : right;
             }
-    int first = (left + right + 1) / 2 - 10;
+    int first = (left + right + 1) / 2 - 11;
 
     for (int j = 0; j < 17 && top_row + j < t->h; j++)
-        for (int i = 0; i < 20; i++)
+        for (int i = 0; i < 22; i++)
         {
             int u = first + i;
             if (u < 0 || u >= t->w)
@@ -233,7 +233,7 @@ void ui_dialog(int portrait_tex, const char *name, const char *str, int chars, b
     int w = text_width(name, 1) + 14;
     panel(TOP, 10, 126, w, 15, COL_TEAL_DK, COL_OUTLINE);
     text(TOP, 17, 130, name, COL_WHITE);
-    portrait(portrait_tex, 10, 150);
+    portrait(portrait_tex, 9, 150);
     text_n(TOP, 56, 148, str, COL_OUTLINE, 1, chars);
     if (arrow)
         for (int i = 0; i < 4; i++)
