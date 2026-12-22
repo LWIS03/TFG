@@ -37,6 +37,11 @@ PALETTE = [
     ("glass", (70, 92, 122)), ("glass_lt", (130, 164, 190)),
     ("teal", (46, 156, 148)), ("teal_dk", (34, 110, 114)),
     ("jeans", (76, 108, 156)), ("jeans_dk", (50, 74, 118)),
+    # natura
+    ("grass", (104, 200, 104)), ("grass_lt", (152, 224, 120)), ("grass_dk", (68, 164, 92)),
+    ("pine_dk", (32, 84, 70)), ("pine", (48, 126, 78)), ("pine_lt", (92, 172, 86)),
+    ("rock", (170, 100, 74)), ("rock_lt", (206, 138, 100)), ("rock_dk", (114, 62, 58)),
+    ("sand", (232, 214, 160)), ("sand_dk", (196, 170, 118)),
 ]
 P = {name: i for i, (name, _) in enumerate(PALETTE)}
 
@@ -48,6 +53,8 @@ def new(w, h, fill="none"):
 
 
 def add(name, img):
+    # La DS només accepta textures amb costats potència de 2.
+    assert all(v >= 8 and v & (v - 1) == 0 for v in img.size), (name, img.size)
     TEXTURES.append((name, img))
     return img
 
@@ -406,22 +413,6 @@ def details():
     ], {"o": "outline", "g": "leaf", "G": "leaf_lt", "d": "leaf_dk", "c": "coral", "s": "coral_sh"},
         size=(16, 16)))
 
-    img = new(64, 64)
-    d = ImageDraw.Draw(img)
-    blobs = [(20, 24, 17), (42, 22, 18), (32, 14, 14), (14, 38, 13), (50, 37, 13), (32, 36, 18)]
-    for x, y, r in blobs:
-        d.ellipse([x - r - 1, y - r - 1, x + r + 1, y + r + 1], fill=P["outline"])
-    for x, y, r in blobs:
-        d.ellipse([x - r, y - r, x + r, y + r], fill=P["leaf_dk"])
-    for x, y, r in blobs:
-        d.ellipse([x - r + 1, y - r, x + r - 5, y + r - 6], fill=P["leaf"])
-    rnd = random.Random(9)
-    for _ in range(90):
-        x, y = rnd.randrange(4, 60), rnd.randrange(2, 48)
-        if img.getpixel((x, y)) == P["leaf"]:
-            rect(d, x, y, 2, 1, "leaf_lt")
-    add("CANOPY", img)
-
     img = new(32, 16, "red")
     d = ImageDraw.Draw(img)
     box(d, 0, 0, 32, 16, "wood", "outline")
@@ -484,65 +475,96 @@ def motorbikes():
 
 # ------------------------------------------------------------------ personatges
 HEAD_FRONT = [
-    "......oooooo......", "....oohhHHHhoo....", "...ohhHHHhhhhho...", "..ohhHHhhhhhhhho..",
-    "..ohhhhhhhhhhhho..", ".ohhhhhhhhhhhhhho.", ".ohhhhsshhhhshhho.", ".ohhsssssssssshho.",
-    ".ohssssssssssssho.", ".ohssessssssessho.", ".ooSsessssssesSoo.", "..ooSssssssssSoo..",
-    "....ooSssssSoo....",
+    ".......oooooo.......", ".....ooHHHHhhoo.....", "....oHHHHhhhhhho....", "...oHHHhhhhhhhhho...",
+    "..ohHHhhhhhhhhhhho..", "..ohhhhhhhhhhhhhho..", ".ohhhhhhhhhhhhhhhho.", ".ohhhhhhshhhhhshhho.",
+    ".ohhhsssssshsssshho.", ".ohhsssssssssssshho.", ".ohsseesssssseessho.", ".ooSsweSsssssweSsoo.",
+    "..oSppssssssssppSo..", "...ooSsssmmsssSoo...", ".....ooSSssSSoo.....",
 ]
 TORSO_FRONT = [
-    "...otbttwwttbto...", "..ottbttttttbtto..", "..osTbttttttbTso..", "..osobttttttboso..",
-    "...oooTTTTTTooo...",
+    "....oottwwwwttoo....", "...ottbttwwttbtto...", "..ostTbttttttbTtso..", "..ossobttttttbosso..",
+    "...ooobTTTTTTbooo...",
 ]
 LEGS_FRONT = [
-    ["....ojjjjjjjjo....", "....ojjjJJjjjo....", "....ojjjoojjjo....", "....okkkookkko....",
-     "....oooo..oooo...."],
-    ["....ojjjjjjjjo....", "....ojjjJJjjjo....", "....okkkoojjjo....", ".....ooo.okkko....",
-     "..........oooo...."],
-    ["....ojjjjjjjjo....", "....ojjjJJjjjo....", "....ojjjookkko....", "....okkko.ooo.....",
-     "....oooo.........."],
+    [".....ojjjjjjjjo.....", ".....ojjjJJjjjo.....", ".....ojjjoojjjo.....", ".....okkkookkko.....",
+     ".....oooo..oooo....."],
+    [".....ojjjjjjjjo.....", ".....ojjjJJjjjo.....", ".....okkkoojjjo.....", "......ooo.okkko.....",
+     "...........oooo....."],
+    [".....ojjjjjjjjo.....", ".....ojjjJJjjjo.....", ".....ojjjookkko.....", ".....okkko.ooo......",
+     ".....oooo..........."],
 ]
-HEAD_BACK = HEAD_FRONT[:6] + [
-    ".ohhhhhhhhhhhhhho.", ".ohhhhhhhhhhhhhho.", ".ohhhhhhhhhhhhhho.", ".ohhHhhhhhhhhhhho.",
-    ".oohhhhhhhhhhhhoo.", "..oohhhhhhhhhhoo..", "....ooShhhhSoo....",
+HEAD_BACK = HEAD_FRONT[:7] + [
+    ".ohhhhhhhhhhhhhhhho.", ".ohhhhhhhhhhhhhhhho.", ".ohhhhhhhhhhhhhhhho.", ".ohhHhhhhhhhhhhhhho.",
+    ".oohhHhhhhhhhhhhhoo.", "..oohhhhhhhhhhhhoo..", "...ooohhhhhhhhooo...", ".....ooSSssSSoo.....",
 ]
 TORSO_BACK = [
-    "...ottooooootto...", "..ottobbbbbbotto..", "..osTobBBBBboTso..", "..osoobbbbbbooso..",
-    "...oooooooooooo...",
+    "....oooooooooooo....", "...otobbbbbbbboto...", "..ostobBBBBBBbotso..", "..ossobbbbbbbbosso..",
+    "...oooooooooooooo...",
 ]
 HEAD_SIDE = [
-    "......oooooo......", "....oohhHHhhoo....", "...ohhHHHhhhhho...", "..ohhHHhhhhhhhho..",
-    "..ohhhhhhhhhhhho..", "..ohhhhhhhhhhhhho.", "..ohhhhhhhhhhshho.", "..ohhhhhhhsssssso.",
-    "..ohhhhhhssssssso.", "..ohhhhSssssessso.", "..oohhhSsssseSsso.", "...oohhSsssssssSo.",
-    ".....ooSssssSoo...",
+    ".......oooooo.......", ".....oohHHHHhoo.....", "....ohhHHHHhhhho....", "...ohHHHhhhhhhhho...",
+    "..ohhHHhhhhhhhhhho..", "..ohhhhhhhhhhhhhho..", "..ohhhhhhhhhhhhhhho.", "..ohhhhhhhhhhhsshho.",
+    "..ohhhhhhhsssssssso.", "..ohhhhhhsssssssso..", "..ohhhhSsssssseeso..", "..oohhhSSsssssweSo..",
+    "...oohhSssssssppSo..", "....ooohSsssssssoo..", "......ooSSssSSoo....",
 ]
 TORSO_SIDE = [
-    "...obboottttto....", "..obbbBotttttto...", "..obbBBottssTto...", "..obbbBottssTto...",
-    "...oooooTTTTTo....",
+    "....oooootttwoo.....", "...obbbbbotttttto...", "..obbBBbbottsstTo...", "..obbBBbbottsstTo...",
+    "...oooooooTTTTTo....",
 ]
 LEGS_SIDE = [
-    ["......ojjjjjo.....", "......ojjJjjo.....", "......ojjJjjo.....", "......okkkkkko....",
-     "......ooooooo....."],
-    [".....ojjjjjjo.....", "....ojjjo.ojjo....", "...ojjo.....ojjo..", "...okko.....okkko.",
-     "...oooo.....ooooo."],
-    [".....oJJjjjjo.....", "....oJJJo.ojjo....", "...oJJo.....ojjo..", "...okko.....okkko.",
-     "...oooo.....ooooo."],
+    [".......ojjjjjo......", ".......ojjJjjo......", ".......ojjJjjo......", ".......okkkkkko.....",
+     ".......oooooooo....."],
+    ["......ojjjjjjo......", ".....ojjjo.ojjo.....", "....ojjo.....ojjo...", "....okko.....okkko..",
+     "....oooo.....ooooo.."],
+    ["......oJJjjjjo......", ".....oJJJo.ojjo.....", "....oJJo.....ojjo...", "....okko.....okkko..",
+     "....oooo.....ooooo.."],
 ]
 
 LOOKS = {
     "P1": {"o": "outline", "h": "hair_br", "H": "hair_lt", "s": "skin", "S": "skin_sh", "e": "outline",
-           "t": "teal", "T": "teal_dk", "w": "white", "b": "orange", "B": "yellow",
-           "j": "jeans", "J": "jeans_dk", "k": "hair_dk"},
+           "t": "teal", "T": "teal_dk", "w": "white", "b": "orange", "B": "yellow", "p": "pink",
+           "m": "red_dk", "j": "jeans", "J": "jeans_dk", "k": "hair_dk"},
     "P2": {"o": "outline", "h": "hair_dk", "H": "hair_br", "s": "skin", "S": "skin_sh", "e": "outline",
-           "t": "coral", "T": "coral_sh", "w": "cream", "b": "shutter", "B": "leaf",
-           "j": "cream", "J": "pave_dk", "k": "wood_dk"},
+           "t": "coral", "T": "coral_sh", "w": "white", "b": "shutter", "B": "leaf", "p": "pink",
+           "m": "red_dk", "j": "cream", "J": "pave_dk", "k": "wood_dk"},
 }
 
-# Cabells llargs del segon personatge: (fila, columna) a repintar.
-LONG_HAIR = {
-    "down": [(y, x) for y in range(10, 16) for x in (2, 3, 14, 15)],
-    "up": [(y, x) for y in range(12, 16) for x in range(5, 13)],
-    "side": [(y, x) for y in range(11, 17) for x in (3, 4, 5)],
-}
+
+def long_hair(rows, view):
+    """Cabells llargs del segon personatge, pintats sobre el cap i el tors."""
+    g = [list(r) for r in rows]
+    if view == "down":
+        for y in range(9, 18):
+            for x, c in ((1, "o"), (2, "h"), (3, "h")):
+                g[y][x] = g[y][19 - x] = c
+            if y >= 14:
+                g[y][4] = g[y][15] = "o"
+        g[18][2] = g[18][3] = g[18][16] = g[18][17] = "o"
+    elif view == "up":
+        for y in range(12, 18):
+            for x in range(4, 16):
+                g[y][x] = "h"
+            g[y][3] = g[y][16] = "o"
+            g[y][7] = "H"
+        for x in range(4, 16):
+            g[18][x] = "o"
+    else:
+        for y in range(10, 18):
+            for x in (3, 4, 5, 6):
+                g[y][x] = "h"
+            g[y][2] = g[y][7] = "o"
+        for x in range(3, 7):
+            g[18][x] = "o"
+    return ["".join(r) for r in g]
+
+
+VENDOR_ART = [
+    ".........oo.........", "........oyyo........", ".......oyyYyo.......", ".....ooyyyYyyoo.....",
+    "...ooyyyYyyyyyyoo...", "..oyyyyYyyyyyyyyyo..", ".oyyyyYyyyyyyyyyyyo.", "oooooooooooooooooooo",
+    "..ohssssssssssssho..", "..ohsseesssseessho..", "..ohsswessssweSsho..", "...ohppssssssppho...",
+    "....ooSssmmssSoo....", "......ooSssSoo......", "....ootttwwtttoo....", "...otttttwwttttto...",
+    "..ostTttttttttTtso..", "..ossottttttttosso..", "...oooTTTTTTTTooo...", ".....ojjjjjjjjo.....",
+    ".....ojjjJJjjjo.....", ".....ojjjoojjjo.....", ".....okkkookkko.....", ".....oooo..oooo.....",
+]
 
 
 def characters():
@@ -551,35 +573,26 @@ def characters():
              "side": (HEAD_SIDE, TORSO_SIDE, LEGS_SIDE)}
     for who, look in LOOKS.items():
         for view, (head, torso, legs) in views.items():
-            upper = [list(r) for r in head + torso]
+            upper = head + torso
             if who == "P2":
-                for y, x in LONG_HAIR[view]:
-                    upper[y][x] = "o" if x in (2, 15) else "h"
-            upper = ["".join(r) for r in upper]
+                upper = long_hair(upper, view)
             for f in range(3):
                 leg = legs[f]
                 if f == 0:
                     rows = upper + leg
                 else:  # en caminar el cos baixa 1 píxel
                     merged = ["".join(a if a != "." else b for a, b in zip(upper[-1], leg[0]))]
-                    rows = ["." * 18] + upper[:-1] + merged + leg[1:]
+                    rows = ["." * 20] + upper[:-1] + merged + leg[1:]
                 add(f"{who}_{view.upper()}_{f}", from_art(rows, look))
 
-    vendor = [
-        "........oo........", ".......oyyo.......", "......oyyYyo......", "....ooyyYyyyoo....",
-        "...oyyyYyyyyyyo...", "..oyyyYyyyyyyyyo..", ".oyyyYyyyyyyyyyyo.", "oooooooooooooooooo",
-        "..ohssssssssssho..", "..ohsseesssseesho.", "..ohsssssssssssho.", "...ohSsssmmssSho..",
-        "....ooSssssSoo....", "...otttttwwtttto..", "..ottttttwtttttto.", "..ostTttttttttTso.",
-        "..osotttttttttoso.", "...ooTTTTTTTToo...", "....ojjjjjjjjo....", "....ojjjJJjjjo....",
-        "....ojjjoojjjo....", "....okkkookkko....", "....oooo..oooo....",
-    ]
+    vendor = list(VENDOR_ART)
     look = {"o": "outline", "h": "hair_dk", "s": "skin", "S": "skin_sh", "e": "outline", "m": "red_dk",
-            "y": "cream", "Y": "yellow_dk", "t": "pink", "T": "pink_sh", "w": "white",
+            "p": "pink", "y": "cream", "Y": "yellow_dk", "t": "pink", "T": "pink_sh", "w": "white",
             "j": "hair_dk", "J": "outline", "k": "wood"}
-    vendor[9] = "..ohssesssssessho."
     add("VENDOR_0", from_art(vendor, look))
     blink = list(vendor)
-    blink[9] = "..ohsSSsssssSSsho."
+    blink[9] = "..ohssssssssssssho.."
+    blink[10] = "..ohsseesssseessho.."
     add("VENDOR_1", from_art(blink, look))
 
 
@@ -637,6 +650,218 @@ def preview(path, scale=4, cols=10):
     sheet.resize((sheet.width * scale, sheet.height * scale), Image.NEAREST).save(path)
 
 
+# ------------------------------------------------------- natura i temple
+def grass_tile(seed, extra=None):
+    img = new(16, 16, "grass")
+    rnd = random.Random(seed)
+    for gx, gy in ((2, 3), (10, 2), (6, 10), (13, 11)):
+        x, y = gx + rnd.randrange(-1, 2), gy + rnd.randrange(-1, 2)
+        for dx, dy, c in ((0, 0, "grass_dk"), (1, 1, "grass_dk"), (2, 0, "grass_dk"),
+                          (0, -1, "grass_lt"), (2, -1, "grass_lt")):
+            img.putpixel(((x + dx) % 16, (y + dy) % 16), P[c])
+    if extra == "flowers":
+        for x, y, c in ((3, 6, "white"), (11, 4, "yellow"), (8, 12, "white"), (13, 13, "pink")):
+            for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1)):
+                img.putpixel((x + dx, y + dy), P[c])
+            img.putpixel((x, y), P["orange" if c != "yellow" else "white"])
+            img.putpixel((x, y + 2), P["grass_dk"])
+    return img
+
+
+def autotile(base, mask, rim, bank):
+    """Vora d'un terreny. mask: 1=N 2=E 4=S 8=O indica quins veïns són iguals."""
+    img = base.copy()
+    grass = grass_tile(1)
+    rnd = random.Random(100 + mask)
+    jag = [rnd.randrange(2) for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            dist = []
+            if not mask & 1:
+                dist.append(y - jag[x])
+            if not mask & 2:
+                dist.append(15 - x - jag[y])
+            if not mask & 4:
+                dist.append(15 - y - jag[x])
+            if not mask & 8:
+                dist.append(x - jag[y])
+            d = min(dist) if dist else 99
+            # cantonades exteriors arrodonides
+            for bits, cx, cy in ((9, x, y), (3, 15 - x, y), (6, 15 - x, 15 - y), (12, x, 15 - y)):
+                if not mask & bits and cx < 6 and cy < 6:
+                    d = min(d, int(6 - ((6 - cx) ** 2 + (6 - cy) ** 2) ** 0.5))
+            if d < 1:
+                img.putpixel((x, y), grass.getpixel((x, y)))
+            elif d == 1:
+                img.putpixel((x, y), P[rim])
+            elif d < 4 and bank:
+                img.putpixel((x, y), P[bank])
+    return img
+
+
+def nature():
+    add("GRASS_0", grass_tile(1))
+    add("GRASS_1", grass_tile(2))
+    add("FLOWERS", grass_tile(3, "flowers"))
+    img = grass_tile(4)
+    speckle(img, "grass_dk", 70, 5)
+    add("GRASS_SHADE", img)
+
+    path = new(16, 16, "sand")
+    speckle(path, "sand_dk", 14, 6)
+    speckle(path, "curb", 8, 7)
+    for m in range(16):
+        add(f"PATH_{m}", autotile(path, m, "sand_dk", None))
+    water = new(16, 16, "water")
+    d = ImageDraw.Draw(water)
+    for x, y, c in ((2, 4, "water_lt"), (9, 9, "water_lt"), (5, 13, "water_dk"), (11, 2, "water_dk")):
+        d.line([x, y, x + 3, y], fill=P[c])
+    for m in range(16):
+        add(f"POND_{m}", autotile(water, m, "rock_dk", "rock"))
+    paddy = new(16, 16, "water_dk")
+    d = ImageDraw.Draw(paddy)
+    for y in (4, 11):
+        for x in (3, 8, 13):
+            d.line([x, y, x, y + 2], fill=P["leaf_lt"])
+            d.point((x - 1, y - 1), fill=P["leaf_lt"])
+            d.point((x + 1, y - 1), fill=P["leaf"])
+            d.point((x, y + 3), fill=P["water_lt"])
+    for m in range(16):
+        add(f"PADDY_{m}", autotile(paddy, m, "rock_dk", "sand_dk"))
+
+    # paret del desnivell, amb herba que penja
+    img = new(32, 32, "rock")  # només es fan servir les 24 files de dalt
+    d = ImageDraw.Draw(img)
+    rnd = random.Random(8)
+    for x in range(0, 32, 8):
+        d.line([x, 4, x + rnd.randrange(-1, 2), 21], fill=P["rock_dk"])
+        d.line([x + 1, 5, x + 1, 13], fill=P["rock_lt"])
+        rect(d, x + 3, 9 + rnd.randrange(6), 4, 1, "rock_dk")
+        rect(d, x + 3, 7, 3, 1, "rock_lt")
+    rect(d, 0, 21, 32, 3, "rock_dk")
+    rect(d, 0, 23, 32, 1, "outline")
+    rect(d, 0, 0, 32, 3, "grass")
+    for x in range(32):
+        hang = (0, 1, 2, 1, 0, 0, 1, 1)[x % 8]
+        for y in range(3, 3 + hang):
+            img.putpixel((x, y), P["grass"])
+        img.putpixel((x, 3 + hang), P["pine"])
+    add("CLIFF", img)
+
+    # arbre rodó de tres pisos
+    img = new(32, 48)
+    d = ImageDraw.Draw(img)
+    rect(d, 12, 38, 8, 9, "outline")
+    rect(d, 13, 38, 6, 8, "wood")
+    rect(d, 13, 38, 2, 8, "wood_dk")
+
+    def tier(cx, top, w, h):
+        blobs = [(cx, top + h // 2, w // 2, h // 2)]
+        step = w // 4
+        for i in range(4):
+            blobs.append((cx - w // 2 + step // 2 + i * step + 1, top + h - 5, step // 2 + 1, 4))
+        for x, y, rx, ry in blobs:
+            d.ellipse([x - rx - 1, y - ry - 1, x + rx + 1, y + ry + 1], fill=P["outline"])
+        for x, y, rx, ry in blobs:
+            d.ellipse([x - rx, y - ry, x + rx, y + ry], fill=P["pine_dk"])
+        d.ellipse([cx - w // 2 + 1, top, cx + w // 2 - 2, top + h - 5], fill=P["pine"])
+        d.ellipse([cx - w // 2 + 3, top + 1, cx + 1, top + h // 2], fill=P["pine_lt"])
+        for i in range(3):
+            x = cx - w // 2 + 4 + i * (w // 3)
+            d.arc([x, top + h - 12, x + 5, top + h - 7], 20, 160, fill=P["pine_lt"])
+
+    tier(16, 22, 30, 19)
+    tier(16, 12, 26, 18)
+    tier(16, 2, 18, 17)
+    padded = new(32, 64)
+    padded.paste(img, (0, 16))
+    add("TREE", padded)
+
+    img = new(48, 64)
+    d = ImageDraw.Draw(img)
+    trunk = [(22, 62), (23, 50), (25, 38), (26, 28), (25, 20)]
+    d.line(trunk, fill=P["outline"], width=7)
+    d.line(trunk, fill=P["wood"], width=5)
+    for y in range(24, 62, 5):
+        d.line([21, y, 28, y - 1], fill=P["wood_dk"])
+    fronds = [[(25, 19), (16, 10), (4, 14), (1, 24), (10, 18), (18, 17)],
+              [(25, 19), (34, 9), (45, 13), (47, 25), (39, 17), (31, 17)],
+              [(25, 19), (20, 6), (11, 3), (6, 7), (15, 9), (19, 15)],
+              [(25, 19), (30, 5), (39, 2), (44, 7), (35, 8), (31, 15)],
+              [(25, 19), (15, 20), (8, 31), (10, 38), (15, 27), (23, 23)],
+              [(25, 19), (36, 21), (42, 33), (39, 39), (35, 28), (28, 24)]]
+    for i, poly in enumerate(fronds):
+        d.polygon(poly, fill=P["leaf" if i % 2 else "leaf_lt" if i < 4 else "leaf_dk"], outline=P["outline"])
+        d.line([poly[0], poly[1], poly[2]], fill=P["leaf_dk"])
+    for x in (22, 27):
+        d.ellipse([x - 3, 19, x + 2, 24], fill=P["wood_dk"], outline=P["outline"])
+    padded = new(64, 64)
+    padded.paste(img, (8, 0))
+    add("PALM", padded)
+
+    img = new(32, 32)
+    d = ImageDraw.Draw(img)
+    for x in (7, 11, 20, 24):
+        rect(d, x, 23, 3, 8, "asphalt_dk")
+        rect(d, x, 30, 3, 1, "outline")
+    d.ellipse([4, 12, 28, 26], fill=P["asphalt"], outline=P["outline"])
+    d.arc([8, 13, 24, 22], 190, 300, fill=P["metal"])
+    d.line([27, 17, 30, 24], fill=P["outline"])
+    d.ellipse([1, 14, 13, 27], fill=P["asphalt_dk"], outline=P["outline"])
+    rect(d, 3, 22, 7, 4, "metal")
+    d.arc([0, 7, 14, 21], 190, 280, fill=P["cream"], width=2)
+    d.arc([3, 9, 17, 21], 280, 350, fill=P["cream"], width=2)
+    img.putpixel((5, 18), P["outline"])
+    img.putpixel((10, 18), P["outline"])
+    add("BUFFALO", img)
+    face = new(32, 32)  # només el cap, per al retrat dels diàlegs
+    face.paste(img.crop((0, 6, 17, 29)), (7, 8))
+    add("BUFFALO_FACE", face)
+
+    img = new(16, 16)
+    d = ImageDraw.Draw(img)
+    box(d, 6, 8, 4, 8, "wood_dk", "outline")
+    box(d, 1, 2, 14, 9, "wood", "outline")
+    d.line([3, 5, 11, 5], fill=P["cream"])
+    d.line([3, 8, 9, 8], fill=P["cream"])
+    add("SIGNPOST", img)
+
+    # temple: porta lacada i finestra de gelosia
+    img = new(32, 32, "red")
+    d = ImageDraw.Draw(img)
+    box(d, 3, 4, 26, 28, "red_dk", "yellow_dk")
+    d.line([16, 4, 16, 31], fill=P["yellow_dk"])
+    for x in (7, 11, 21, 25):
+        for y in (9, 15, 21, 27):
+            d.point((x, y), fill=P["yellow"])
+    for x in (13, 19):
+        d.ellipse([x - 1, 17, x + 1, 19], outline=P["yellow"])
+    rect(d, 0, 0, 32, 3, "yellow_dk")
+    add("TEMPLE_DOOR", img)
+    img = new(32, 32, "red")
+    d = ImageDraw.Draw(img)
+    box(d, 5, 7, 22, 18, "outline", "yellow_dk")
+    for x in range(9, 26, 4):
+        d.line([x, 8, x, 23], fill=P["yellow_dk"])
+    for y in range(11, 24, 4):
+        d.line([6, y, 25, y], fill=P["yellow_dk"])
+    rect(d, 0, 0, 32, 3, "yellow_dk")
+    rect(d, 0, 29, 32, 3, "red_dk")
+    add("TEMPLE_WALL", img)
+    img = new(16, 16, "rock")
+    d = ImageDraw.Draw(img)
+    for x in range(0, 16, 4):
+        d.line([x, 0, x, 15], fill=P["rock_dk"])
+        d.line([x + 1, 0, x + 1, 15], fill=P["rock_lt"])
+    for y in (7, 15):
+        d.line([0, y, 15, y], fill=P["rock_dk"])
+    add("TEMPLE_ROOF", img)
+
+    gardener = {"o": "outline", "h": "hair_dk", "s": "skin", "S": "skin_sh", "e": "outline",
+                "m": "red_dk", "p": "pink", "y": "sand", "Y": "sand_dk", "t": "leaf", "T": "leaf_dk", "w": "cream",
+                "j": "wood_dk", "J": "outline", "k": "hair_dk"}
+    add("GARDENER", from_art(VENDOR_ART, gardener))
+
 def icon():
     """Icona del menú de la DS (32x32, màxim 16 colors)."""
     src = dict(TEXTURES)["P1_DOWN_0"]
@@ -658,6 +883,7 @@ facades()
 details()
 motorbikes()
 characters()
+nature()
 icon()
 os.makedirs(os.path.join(ROOT, "source"), exist_ok=True)
 write_c()

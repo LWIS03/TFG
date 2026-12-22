@@ -6,7 +6,7 @@
 #include "ui.h"
 #include "world.h"
 
-enum { ST_TITLE, ST_WALK, ST_DIALOG, ST_CAMERA };
+enum { ST_TITLE, ST_WALK, ST_DIALOG, ST_CAMERA, ST_FADE };
 
 typedef struct {
     int portrait;
@@ -21,9 +21,21 @@ static const Talk talk_vendor = { TEX_VENDOR_0, "Venedora", {
 static const Talk talk_friend = { TEX_P2_DOWN_0, "Parella de viatge", {
     "Quina olor més bona!",
     "Apunta-ho: fer fotos de tot\nel que ens cridi l'atenció." } };
+static const Talk talk_friend_park = { TEX_P2_DOWN_0, "Parella de viatge", {
+    "Mira quines teulades!",
+    "Apunta-ho: fer fotos de tot\nel que ens cridi l'atenció." } };
 static const Talk talk_cat = { TEX_CAT_0, "Gat de la botiga", {
     "Miau.",
     "(Sembla que vigila les llaunes.)" } };
+static const Talk talk_gardener = { TEX_GARDENER, "Jardiner", {
+    "Xin chào! Benvinguts\nal jardí del temple.",
+    "El búfal és de casa.\nNo li agraden les presses.",
+    "Des de dalt, la foto\nqueda molt més bonica." } };
+static const Talk talk_buffalo = { TEX_BUFFALO_FACE, "Búfal", {
+    "Mmmuuu.",
+    "(Rumia i et mira sense\ncap mena de pressa.)" } };
+static const Talk talk_sign = { TEX_SIGNPOST, "Cartell", {
+    "Dalt: el temple.\nAvall: el barri antic." } };
 static const Talk talk_done = { TEX_P2_DOWN_0, "Parella de viatge", {
     "Ja tenim quatre records!",
     "I això només és el primer dia.\nEn queden dinou!" } };
@@ -38,6 +50,7 @@ static int banner_time;
 static int next_slot;
 static bool album_done_said;
 static int viewing = -1;  // foto ampliada a baix
+static int fade, next_zone = -1;
 
 static void beep(int freq, int volume, int frames)
 {
@@ -71,26 +84,49 @@ static bool close_to(int32_t x, int32_t z, int32_t range)
 
 static const Talk *target(const char **verb)
 {
-    if (close_to(VENDOR_X, VENDOR_Z, U(1.5)))
+    *verb = "Parlar";
+    if (world.zone == ZONE_STREET)
     {
-        *verb = "Parlar";
-        return &talk_vendor;
+        if (close_to(VENDOR_X, VENDOR_Z, U(1.5)))
+            return &talk_vendor;
+        if (close_to(CAT_X, CAT_Z, U(1.1)))
+        {
+            *verb = "Acariciar";
+            return &talk_cat;
+        }
     }
-    if (close_to(CAT_X, CAT_Z, U(1.1)))
+    else
     {
-        *verb = "Acariciar";
-        return &talk_cat;
+        if (close_to(GARDENER_X, GARDENER_Z, U(1.4)))
+            return &talk_gardener;
+        if (close_to(BUFFALO_X, BUFFALO_Z, U(2.2)))
+            return &talk_buffalo;
+        if (close_to(SIGN_X, SIGN_Z, U(1.3)))
+        {
+            *verb = "Llegir";
+            return &talk_sign;
+        }
     }
     if (close_to(world.friend_.x, world.friend_.z, U(1.3)) && !world.player.walk)
     {
         *verb = "Parlar";
-        return &talk_friend;
+        return world.zone == ZONE_PARK ? &talk_friend_park : &talk_friend;
     }
     return NULL;
 }
 
 static const char *photo_subject(void)
 {
+    if (world.zone == ZONE_PARK)
+    {
+        if (close_to(BUFFALO_X, BUFFALO_Z, U(3.5)))
+            return "El búfal";
+        if (close_to(POND_X, POND_Z, U(3.5)))
+            return "Els lotus";
+        if (world.player.z < U(11))
+            return "El temple";
+        return world.night ? "La nit" : "El jardí";
+    }
     if (close_to(CAT_X, CAT_Z, U(1.8)))
         return "El gat";
     if (close_to(PHO_X, PHO_Z, U(2.6)))
@@ -129,18 +165,17 @@ static void take_photo(void)
 
 static void update_camera(int32_t *cx, int32_t *cz)
 {
-    if (state == ST_TITLE)  // passeig lent pel carrer
+    if (state != ST_TITLE)
     {
-        int t = world.frame % 1400;
-        if (t >= 700)
-            t = 1400 - t;
-        *cx = U(10) + t * (U(12) / 700);
-        *cz = U(5.6);
+        world_camera(&world, cx, cz);
         return;
     }
-    int32_t x = world.player.x, z = world.player.z - U(1.1);
-    *cx = x < U(9.5) ? U(9.5) : x > U(22.5) ? U(22.5) : x;
-    *cz = z < U(4.8) ? U(4.8) : z > U(8.2) ? U(8.2) : z;
+    // Al títol, passeig lent pel jardí: del temple a l'estany i tornar.
+    int t = world.frame % 1800;
+    if (t >= 900)
+        t = 1800 - t;
+    *cx = U(16) - t * (U(3) / 900);
+    *cz = U(5.4) + t * (U(10) / 900);
 }
 
 static void draw_overlay(void)
@@ -156,7 +191,8 @@ static void draw_overlay(void)
             key = 1 + blink;
             break;
         case ST_WALK:
-            key = 10 + (target(&verb) ? verb[0] : 0) * 2 + (banner_time > 0);
+            key = 10 + (target(&verb) ? verb[0] : 0) * 4 + (banner_time > 0) +
+                  world.zone * 2;
             break;
         case ST_DIALOG:
         {
@@ -166,6 +202,9 @@ static void draw_overlay(void)
         }
         case ST_CAMERA:
             key = 5 + blink;
+            break;
+        case ST_FADE:
+            key = 7;
             break;
     }
     if (key == last_key)
@@ -179,8 +218,10 @@ static void draw_overlay(void)
             break;
         case ST_WALK:
             ui_clear();
-            if (banner_time > 0)
+            if (banner_time > 0 && world.zone == ZONE_STREET)
                 ui_banner("Barri antic de Hanoi", "Vietnam · Dia 1 de 20");
+            else if (banner_time > 0)
+                ui_banner("Jardí del temple", "Zona inventada de prova");
             if (target(&verb))
                 ui_prompt(verb);
             break;
@@ -193,6 +234,9 @@ static void draw_overlay(void)
         }
         case ST_CAMERA:
             ui_viewfinder(blink);
+            break;
+        case ST_FADE:
+            ui_clear();
             break;
     }
 }
@@ -209,7 +253,7 @@ int main(void)
     {
         swiWaitForVBlank();
         ui_present();
-        setBrightness(1, flash);
+        setBrightness(1, flash ? flash : -fade);
         if (flash > 0)
             flash -= 1;
         if (beep_time > 0 && --beep_time == 0)
@@ -261,8 +305,27 @@ int main(void)
                     world_move(&world, 0, 0, false);
                     down = 0;
                 }
+                if (state == ST_WALK && (next_zone = world_exit(&world)) >= 0)
+                {
+                    state = ST_FADE;
+                    world_move(&world, 0, 0, false);
+                }
                 break;
             }
+
+            case ST_FADE:  // fosa a negre, canvi d'escenari i tornada
+                if (next_zone >= 0)
+                {
+                    if (++fade == 16)
+                    {
+                        world_enter(&world, next_zone);
+                        next_zone = -1;
+                        banner_time = 180;
+                    }
+                }
+                else if (--fade == 0)
+                    state = ST_WALK;
+                break;
 
             case ST_DIALOG:
             {
@@ -330,7 +393,7 @@ int main(void)
         update_camera(&cx, &cz);
         world_clear_color(&world);
         gfx_begin(cx, cz);
-        world_draw(&world);
+        world_draw(&world, cx, cz);
         gfx_end();
     }
 }

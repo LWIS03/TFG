@@ -38,7 +38,7 @@ void gfx_begin(int32_t x, int32_t z)
 {
     // S'arrodoneix a píxels sencers perquè els sprites no tremolin.
     cam_x = x & ~255;
-    cam_z = (z / 383) * 383;
+    cam_z = (z / 325) * 325;
 
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
@@ -46,8 +46,8 @@ void gfx_begin(int32_t x, int32_t z)
 
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
-    // Distància 22,4 caselles, inclinació 42º (dividit per 4).
-    gluLookAt(0.0f, 3.746f, 4.160f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+    // Distància 22,4 caselles, inclinació 52º (dividit per 4).
+    gluLookAt(0.0f, 4.413f, 3.448f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
 }
 
 void gfx_end(void)

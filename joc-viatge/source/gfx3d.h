@@ -8,8 +8,8 @@
 #define ONE 4096
 #define U(units) ((int32_t)((units) * ONE))  // només amb constants
 #define PX(p) ((p) * 256)                     // píxels en horitzontal o en profunditat
-// Alçada: s'estira 1/cos(42º) perquè 1 texel vertical = 1 píxel de pantalla.
-#define UP(p) ((p) * 344)
+// Alçada: s'estira 1/cos(52º) perquè 1 texel vertical = 1 píxel de pantalla.
+#define UP(p) ((p) * 416)
 
 #define WHITE RGB15(31, 31, 31)
 

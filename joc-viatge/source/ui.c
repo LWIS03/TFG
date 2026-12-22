@@ -199,14 +199,27 @@ void ui_banner(const char *place, const char *detail)
 
 static void portrait(int tex, int x, int y)
 {
-    // el cap i les espatlles de l'sprite, al doble de mida
+    // El cap i les espatlles de l'sprite, al doble de mida: primer es busca on
+    // comença el dibuix i quin és el seu centre.
     const Tex *t = &textures[tex];
-    for (int j = 0; j < 17; j++)
+    int top_row = t->h, left = t->w, right = 0;
+    for (int j = 0; j < t->h; j++)
+        for (int i = 0; i < t->w; i++)
+            if (t->data[j * t->w + i])
+            {
+                top_row = j < top_row ? j : top_row;
+                left = i < left ? i : left;
+                right = i > right ? i : right;
+            }
+    int first = (left + right + 1) / 2 - 10;
+
+    for (int j = 0; j < 17 && top_row + j < t->h; j++)
         for (int i = 0; i < 20; i++)
         {
-            int col = t->data[(j + 8) * t->w + i + 6];
-            if (tex >= TEX_CAT_0 && tex <= TEX_CAT_1)
-                col = j < 16 && i < 16 ? t->data[j * t->w + i] : 0;
+            int u = first + i;
+            if (u < 0 || u >= t->w)
+                continue;
+            int col = t->data[(top_row + j) * t->w + u];
             if (col)
                 fill(TOP, x + i * 2, y + j * 2, 2, 2, col);
         }

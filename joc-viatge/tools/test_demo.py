@@ -51,53 +51,60 @@ def talk_until_closed(presses):
 
 run(120)
 shot("01_titol")
-press(Keys.KEY_A, 60)
-shot("02_carrer")
-
-# caminar fins a la venedora (a la dreta i amunt) i parlar-hi
-run(14, Keys.KEY_UP)
-run(6, Keys.KEY_RIGHT)
-run(4)
-shot("03_venedora_prop")
 press(Keys.KEY_A, 90)
-shot("04_dialeg")
-talk_until_closed(3)
+shot("02_temple")
 
-# foto del pho
+# baixar per les escales fins al jardí i anar a veure el búfal
+run(150, Keys.KEY_DOWN)
+run(10)
+shot("03_jardi")
+run(35, Keys.KEY_UP)
+run(68, Keys.KEY_RIGHT)
+run(6)
+press(Keys.KEY_A, 90)
+shot("04_bufal")
+talk_until_closed(2)
+
+# primera foto: el búfal; segona: els lotus de l'estany
 press(Keys.KEY_X, 30)
 shot("05_visor")
 press(Keys.KEY_A, 60)
-shot("06_primera_foto")
-
-# gat
-run(16, Keys.KEY_DOWN)
-run(72, Keys.KEY_LEFT)
-run(30, Keys.KEY_UP)
-run(10)
-shot("07_gat")
-press(Keys.KEY_X, 20)
-press(Keys.KEY_A, 60)
-
-# travessar fins al llac
-run(20, Keys.KEY_DOWN)
-run(30, Keys.KEY_RIGHT)
-run(40, Keys.KEY_DOWN)
-shot("08_travessant")
-run(70, Keys.KEY_DOWN)
+run(125, Keys.KEY_LEFT)
 run(10)
 press(Keys.KEY_X, 20)
 press(Keys.KEY_A, 60)
-shot("09_llac")
+shot("06_estany")
 
-# de nit
+# tornar al camí i sortir cap al carrer
+run(56, Keys.KEY_RIGHT)
+run(110, Keys.KEY_DOWN)
+run(80)
+shot("07_carrer")
+
+# la venedora
+run(14, Keys.KEY_UP)
+run(6, Keys.KEY_RIGHT)
+run(4)
+press(Keys.KEY_A, 90)
+shot("08_venedora")
+talk_until_closed(3)
+press(Keys.KEY_X, 20)
+press(Keys.KEY_A, 60)
+
+# de nit, quarta foto i àlbum complet
 press(Keys.KEY_Y, 20)
-run(95, Keys.KEY_UP)
-run(20, Keys.KEY_LEFT)
-run(30)
-shot("10_nit")
+shot("09_nit")
 press(Keys.KEY_X, 20)
 press(Keys.KEY_A, 90)
-shot("11_album_ple")
-talk_until_closed(3)
+shot("10_album_ple")
+talk_until_closed(2)
 touch(80, 80)
-shot("12_foto_ampliada")
+shot("11_foto_ampliada")
+touch(80, 80)
+
+# tornada al jardí per l'extrem del carrer
+press(Keys.KEY_Y, 20)
+run(30, Keys.KEY_DOWN)
+run(240, Keys.KEY_LEFT)
+run(60)
+shot("12_tornada")

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>20 dies · Demo jugable</title>
+<meta name="claude:search" content="Demo jugable d'una aventura en pixel art per a Nintendo DS sobre un viatge. Es camina per escenaris en 3D, es parla amb la gent i es fan fotos per a un àlbum. Funciona al navegador amb teclat o botons en pantalla.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Be+Vietnam+Pro:wght@400;600&display=swap">
+<style>
+  :root { --ink: #301e34; --paper: #fbf4e2; --red: #9c2e3c; --teal: #226e72; --shade: #d2c2a6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink);
+         font: 14px/1.5 'Be Vietnam Pro', system-ui, sans-serif;
+         display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px; }
+  h1 { margin: 0; font: 26px/1.2 'Silkscreen', monospace; color: var(--red); }
+  /* La pantalla de la DS fa 256×384: s'ajusta a l'alçada disponible. */
+  .console { --w: max(256px, min(512px, calc((100vh - 170px) * 2 / 3), calc(100vw - 380px)));
+             display: grid; grid-template-columns: 150px var(--w) 150px; grid-template-areas: "left screen right";
+             gap: 18px; align-items: end; }
+  @media (max-width: 700px) {
+    .console { --w: min(100vw - 24px, 512px); grid-template-columns: 1fr 1fr; grid-template-areas: "screen screen" "left right"; width: var(--w); }
+  }
+  .screen { grid-area: screen; position: relative; width: var(--w); height: calc(var(--w) * 1.5);
+            border: 4px solid var(--ink); background: #000; box-sizing: content-box; }
+  canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; outline: none; }
+  .cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+           gap: 14px; background: var(--paper); text-align: center; padding: 20px; }
+  .cover[hidden] { display: none; }
+  button { font-family: 'Silkscreen', monospace; color: var(--ink); background: #fffdf7; border: 2px solid var(--ink);
+           box-shadow: 3px 3px 0 var(--shade); cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; }
+  button.on, button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shade); background: #f4e3bc; }
+  button:disabled { opacity: .5; cursor: default; }
+  button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  #play { font-size: 24px; padding: 14px 28px; }
+  .pad { display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 46px); gap: 3px; justify-content: center; }
+  .pad button { font-size: 16px; }
+  .left { grid-area: left; align-self: center; }
+  .right { grid-area: right; align-self: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .face button { border-radius: 50%; }
+  #start { font-size: 12px; padding: 8px 14px; }
+  p { margin: 0; max-width: 620px; text-align: center; }
+</style>
+</head>
+<body>
+<h1>20 DIES</h1>
+<div class="console">
+  <div class="pad left" aria-label="Creueta">
+    <span></span><button data-key="4" aria-label="Amunt">▲</button><span></span>
+    <button data-key="6" aria-label="Esquerra">◀</button><span></span><button data-key="7" aria-label="Dreta">▶</button>
+    <span></span><button data-key="5" aria-label="Avall">▼</button><span></span>
+  </div>
+  <div class="screen">
+    <canvas id="canvas" tabindex="0" aria-label="Pantalles de la consola"></canvas>
+    <div class="cover" id="cover">
+      <button id="play" disabled>Jugar</button>
+      <p id="status">Carregant la demo…</p>
+    </div>
+  </div>
+  <div class="right">
+    <div class="pad face">
+      <span></span><button data-key="9">X</button><span></span>
+      <button data-key="1">Y</button><span></span><button data-key="8">A</button>
+      <span></span><button data-key="0">B</button><span></span>
+    </div>
+    <button id="start" data-key="3">START</button>
+  </div>
+</div>
+<p>Baixa les escales i segueix el camí cap al sud per arribar al carrer de Hanoi.<br>
+<strong>A</strong> parlar · <strong>X</strong> càmera · <strong>Y</strong> nit o dia · <strong>B</strong> córrer (mantén-lo).<br>
+Teclat: fletxes i lletres A, B, X, Y. Clica una foto de l’àlbum per ampliar-la.</p>
+<p style="font-size:11px">Emulació amb DeSmuME 2015 (GPL-2.0) sobre RetroArch (GPL-3.0), paquet @emulatorjs/core-desmume2015.</p>
+
+<script>
+(() => {
+  const canvas = document.getElementById('canvas');
+  const play = document.getElementById('play');
+  const status = document.getElementById('status');
+  const cover = document.getElementById('cover');
+  let send = null;
+
+  const fail = (e) => { cover.hidden = false; play.hidden = true; status.textContent = 'No s’ha pogut arrencar: ' + (e && e.message || e); };
+
+  const get = async (url) => {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(url + ' (' + r.status + ')');
+    return r.arrayBuffer();
+  };
+  const loadScript = (src) => new Promise((ok, ko) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = ok; s.onerror = () => ko(new Error(src));
+    document.head.appendChild(s);
+  });
+
+  const files = Promise.all([get('core/desmume2015_libretro.wasm'), loadScript('rom.js'),
+                             loadScript('core/desmume2015_libretro.js')]);
+  files.then(() => { play.disabled = false; status.textContent = 'Demo d’estil. Amb so.'; }, fail);
+
+  async function boot() {
+    play.disabled = true;
+    status.textContent = 'Encenent la consola…';
+    const [wasm] = await files;
+    const rom = Uint8Array.from(atob(window.ROM_B64), (c) => c.charCodeAt(0));
+    const M = await window.EJS_Runtime({
+      noInitialRun: true, canvas, wasmBinary: wasm, arguments: [], preRun: [], postRun: [],
+      callbacks: {}, parent: canvas.parentElement, print: () => {}, printErr: () => {},
+      totalDependencies: 0, locateFile: (f) => 'core/' + f, getSavExt: () => '.dsv'
+    });
+    const write = (path, data) => {
+      let dir = '';
+      for (const part of path.split('/').slice(1, -1)) { dir += '/' + part; try { M.FS.mkdir(dir); } catch (e) {} }
+      M.FS.writeFile(path, data);
+    };
+    M.callbacks.setupCoreSettingFile = (path) => write(path,
+      'desmume_pointer_type = "touch"\ndesmume_pointer_mouse = "enabled"\ndesmume_screens_layout = "top/bottom"\n');
+    write('/home/web_user/.config/retroarch/retroarch.cfg',
+      'video_smooth = false\nvideo_vsync = true\naudio_latency = 96\npause_nonactive = false\n' +
+      'menu_enable_widgets = false\nvideo_font_enable = false\nsavefile_directory = "/data/saves"\n');
+    write('/data/saves/.keep', '');
+    write('/20dies.nds', rom);
+    M.callMain(['/20dies.nds']);
+    M.resumeMainLoop();
+    send = M.cwrap('simulate_input', 'null', ['number', 'number', 'number']);
+    M.cwrap('ejs_set_keyboard_enabled', 'null', ['number'])(0);
+    cover.hidden = true;
+    canvas.focus();
+  }
+  play.addEventListener('click', () => boot().catch(fail));
+
+  const press = (key, on) => { if (send) send(0, key, on ? 1 : 0); };
+
+  for (const b of document.querySelectorAll('button[data-key]')) {
+    const key = Number(b.dataset.key);
+    const set = (on) => { b.classList.toggle('on', on); press(key, on); };
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (err) {} set(true); });
+    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => set(false));
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
+  const keys = { ArrowUp: 4, ArrowDown: 5, ArrowLeft: 6, ArrowRight: 7, KeyA: 8, Space: 8, Enter: 3,
+                 KeyB: 0, ShiftLeft: 0, ShiftRight: 0, KeyX: 9, KeyY: 1 };
+  for (const [type, on] of [['keydown', true], ['keyup', false]]) {
+    addEventListener(type, (e) => {
+      const key = keys[e.code];
+      if (key === undefined || !send || e.metaKey || e.ctrlKey || e.altKey) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!e.repeat) press(key, on);
+    }, true);
+  }
+  addEventListener('blur', () => Object.values(keys).forEach((k) => press(k, false)));
+})();
+</script>
+</body>
+</html>
